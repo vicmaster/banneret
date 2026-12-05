@@ -108,6 +108,7 @@ Rule: `playbook/pipeline.md` · "running the real tool path in a scratch copy"
 ### Snapshot uncommitted work with the command
 Rule: `playbook/pipeline.md` · "snapshots uncommitted work, touching no branch or index"
 - framesmith verify-recipe trial (2026-12-05): two sessions hand-rolled a temp-index snapshot. One swept unrelated untracked dirs (`reports/`, `research_notes/`) into the verified tree, and neither commit had a ref, so `git gc` could drop a SHA the decision log cites. `banneret snapshot` adds only tracked changes and the paths named, and keeps a ref.
+- banneret recipe re-proof (2026-12-05): the command's first real uses; the dry run and the proof each pinned a snapshot of the recipe and the new source files, kept under `refs/banneret/snapshots/`, with HEAD, the index and `git status` unchanged.
 
 ### Every test tier first
 Rule: `playbook/pipeline.md` · "every tier the repo's runner has"
@@ -192,6 +193,7 @@ Rule: `agents/verifier.md` · "run the Repro once more, alone, in a new `mktemp 
 Rule: `agents/verifier.md` · "**Dropped on re-run**"
 - Adopted 2026-12-05 from pstack's `interrogate` skill, not from a banneret miss. A count of dropped failures shows how much noise the re-run removed.
 - banneret pstack-improvements build (2026-12-05): both recipe-proof verifiers reported the section; "None" both times, with load about 2.
+- framesmith verify-recipe trial (2026-12-05): the verifier reported "none": nothing failed except the intended twin.
 
 ### The orchestrator runs the Repro
 Rule: `playbook/pipeline.md` · "Run a CONFIRMED finding's Repro, or recheck its source"
@@ -257,15 +259,107 @@ Rule: `playbook/pipeline.md` · "Write it from the log once `npx banneret audit`
 Rule: `playbook/verify-recipe.md` · "A recipe nobody ran is a draft"
 - Adopted 2026-12-05 from pstack's `create-verification-skill` skill, not from a banneret miss.
 - banneret pstack-improvements build (2026-12-05): the first proof confirmed all six claims but found that journey 1's evidence held only file paths, so its end state could not be re-read once the journey removed its temp dir. One fix round copied the end state into evidence; the second proof confirmed it from the evidence alone.
+- framesmith verify-recipe trial (2026-12-05): the recipe was proven, 6/6 claims confirmed by one Sonnet verifier (96k tokens), over four journeys with twins. The writer's own dry run before the verifier found two recipe bugs (a zsh glob that aborted Cleanup's `rm`, a twin overwriting the passing evidence) that would otherwise have spent the fix round.
 
 ### Broken twin per journey
-Rule: `playbook/verify-recipe.md` · "a wrong input or one-line mutation that must make it exit non-zero"
+Rule: `playbook/verify-recipe.md` · "a wrong input that must make it exit 1 for a stated reason"
 - Adopted 2026-12-05 from pstack's `create-verification-skill` skill, not from a banneret miss. Hard rule 7 applied to the recipe: a journey that exits 0 counts only if it could have failed.
 - banneret pstack-improvements build (2026-12-05): journey 1's twin (the wrong target) exited 1 with the named message in both proof rounds.
+- framesmith verify-recipe trial (2026-12-05): every twin ended up a wrong input (an env var); a source mutation would have needed a rebuild of `dist/` with no place to apply it. The first dry run lost the passing journey's evidence to its twin, and a twin loop piped through `tail` lost the twins' exit codes.
 
 ### Refresh the Proven line at the final revision
 Rule: `playbook/pipeline.md` · "refresh the recipe's Proven line"
 - Adopted 2026-12-05 from pstack's `create-verification-skill` skill, not from a banneret miss. The line carries a date and a runtime, not a SHA: a file cannot name the commit that contains it, snapshot commits get pruned, and squash merges drop branch SHAs. `git log -1 .banneret/verify.md` names the commit.
+- framesmith verify-recipe trial (2026-12-05): the Proven line was written after the proof, so the proven file was never the snapshot the verifier ran; three journeys stayed `unproven` under a `Proven:` line though the writer ran them all. The line now names the journeys it covers, and its edit is the only allowed difference from the snapshot.
+
+### Journeys stay off real state
+Rule: `playbook/verify-recipe.md` · "never touches the user's real data, ports or config"
+- framesmith verify-recipe trial (2026-12-05): framesmith's MCP server probes ports 3001 to 3020 and reuses any viewer it finds, which serves the user's real `~/.framesmith`; the data dir defaults to the real store; a `.framesmith/` above the working dir binds a repo. The brief had to decide all three.
+
+### Reach in the interview
+Rule: `playbook/verify-recipe.md` · "every default that reaches real state"
+- framesmith verify-recipe trial (2026-12-05): the three defaults above were found by the writer, not asked for by the interview.
+
+### A real data dir is unchanged
+Rule: `playbook/verify-recipe.md` · "a listing of the real one is identical before and after"
+- framesmith verify-recipe trial (2026-12-05): the brief added this claim by hand; listings of `~/.framesmith` before and after matched.
+
+### Leftover marker
+Rule: `playbook/verify-recipe.md` · "stops them by recorded PID, never by name"
+- framesmith verify-recipe trial (2026-12-05): a server spawned Chrome grandchildren outside the journey's PID list. The writer made the run dir the children's `TMPDIR` so Chrome's profile path names it, and checked that no process names the run dir.
+
+### Evidence outside the copy
+Rule: `playbook/verify-recipe.md` · "refuses a path inside the copy"
+- framesmith verify-recipe trial (2026-12-05): a journey script lives in the copy and had no convention for where to write; the recipe invented `VERIFY_EVIDENCE`.
+
+### Twins write elsewhere
+Rule: `playbook/verify-recipe.md` · "writing to `$VERIFY_EVIDENCE/twins/<journey>/`"
+- framesmith verify-recipe trial (2026-12-05): the first dry run lost the passing journey's evidence to its twin.
+
+### Mutation twins only as a last resort
+Rule: `playbook/verify-recipe.md` · "A source mutation is allowed only when no input can break the journey"
+- framesmith verify-recipe trial (2026-12-05): a mutation needed a rebuild of `dist/` and had no copy to live in; every twin became a wrong input.
+
+### Exit codes 0, 1, 2
+Rule: `playbook/verify-recipe.md` · "1: a check failed; 2: it crashed"
+- framesmith verify-recipe trial (2026-12-05): the procedure said only "exit non-zero", so a twin could pass by crashing. The recipe's journeys used 0/1/2 and wrote `result.json`.
+
+### Read $? unpiped
+Rule: `playbook/verify-recipe.md` · "Run journeys and twins unpiped and read `$?` on the next line"
+- framesmith verify-recipe trial (2026-12-05): the shells were zsh, with no `PIPESTATUS`; the verifier's first Setup echoes were wrong, and a twin loop piped through `tail` lost the exit codes and had to be rerun.
+
+### Verifier reads $? unpiped
+Rule: `agents/verifier.md` · "Read an exit code from `$?` on the line after an unpiped command"
+- framesmith verify-recipe trial (2026-12-05): see "Read $? unpiped".
+
+### Doctor changes nothing
+Rule: `playbook/verify-recipe.md` · "whatever it starts runs against a throwaway data dir"
+- framesmith verify-recipe trial (2026-12-05): framesmith's CLI creates its data dir on import, so even `help` would write to `~/.framesmith`. Doctor ran it against a throwaway `FRAMESMITH_HOME` and checked it stayed empty.
+
+### Per-run values and the export line
+Rule: `playbook/verify-recipe.md` · "Setup ends by printing one `export` line"
+- framesmith verify-recipe trial (2026-12-05): the SHA and copy path differ per run, and an agent's shell tool starts a fresh shell per call, so `COPY` and `EVIDENCE` vanished between Setup and the journey.
+
+### Setup time with cache state
+Rule: `playbook/verify-recipe.md` · "the measured time with the cache state"
+- framesmith verify-recipe trial (2026-12-05): `npm ci` took 12 s warm; cold depends on the network.
+
+### Dry run before the verifier
+Rule: `playbook/verify-recipe.md` · "run Setup, Doctor, every journey, every twin and Cleanup yourself"
+- framesmith verify-recipe trial (2026-12-05): the writer's dry run found two recipe bugs before the verifier did. Nobody else measures Setup or tries Doctor: the scout never runs the app.
+
+### Snapshot for the proof
+Rule: `playbook/verify-recipe.md` · "`npx banneret snapshot .banneret/verify.md .banneret/verify` prints the SHA"
+- framesmith verify-recipe trial (2026-12-05): see "Snapshot uncommitted work with the command".
+
+### What the proof verifier gets
+Rule: `playbook/verify-recipe.md` · "the repo path, the pinned SHA and these claims"
+- framesmith verify-recipe trial (2026-12-05): "nothing else" forbade the claims, the repo and ground truth that the verifier contract requires; the writer sent them anyway.
+- framesmith trial and banneret recipe re-proof (2026-12-05): both proofs handed the verifier a pre-made copy and told it to skip Setup's `mktemp` and `git archive` lines, so those lines were never proven. The verifier now makes its own copy by running Setup as written.
+
+### Second pin check before Cleanup
+Rule: `playbook/verify-recipe.md` · "second pin check runs right before Cleanup"
+- framesmith verify-recipe trial (2026-12-05): the contract's report-time pin check and the Cleanup claim contradicted each other, since Cleanup deletes the copy.
+
+### Proven names its journeys
+Rule: `playbook/verify-recipe.md` · "journeys <numbers> of <total>"
+- framesmith verify-recipe trial (2026-12-05): a `Proven:` line sat over three journeys still marked `unproven`; a reader could take it as covering the whole file.
+
+### Budget the re-run
+Rule: `playbook/verify-recipe.md` · "A defect's re-run costs a full Setup"
+- framesmith verify-recipe trial (2026-12-05): a re-run in a fresh copy means `npm ci` and a build per defect on an app like framesmith.
+
+### Scout cap for the interview
+Rule: `playbook/verify-recipe.md` · "an 800-word report cap"
+- framesmith verify-recipe trial (2026-12-05): the Haiku scout went to 438 words on three surfaces and left five e2e specs unread, marking its own gap.
+
+### Scout cap set by the brief
+Rule: `agents/scout.md` · "unless the brief sets another cap"
+- framesmith verify-recipe trial (2026-12-05): see "Scout cap for the interview".
+
+### Servers only through journeys
+Rule: `agents/verifier.md` · "Drive servers only through the recipe's journey commands"
+- framesmith verify-recipe trial (2026-12-05): the foreground-only rule leaves a verifier no way to poke a server by hand; the one-command journey is the way.
 
 ## Watching
 

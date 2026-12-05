@@ -24,4 +24,4 @@ Rules:
 4. **Confidence** — high / medium / low, with the one thing that would raise it.
 5. **Out of scope, noticed** — optional, one line per item, max 3.
 
-Keep the whole report under ~400 words. If the honest answer needs more, give the conclusion first and mark what you cut.
+Keep the whole report under ~400 words, unless the brief sets another cap. If the honest answer needs more, give the conclusion first and mark what you cut.
