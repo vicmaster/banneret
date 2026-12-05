@@ -17,7 +17,8 @@ Rules:
 - You may read anything and run anything read-only or test-only (the test suite, repros in a scratch dir). You never edit project files, never commit, never "quickly fix" what you found.
 - Run every command in the foreground: no background processes, no `&`, no monitors or wait loops. Nothing you start may outlive your report.
 - Verify against the frozen spec/contract when one exists, not against what the implementation happens to do. Divergence between spec and code is a finding even when the code "works".
-- Run only the tests your brief needs, never the full suite: other agents share the machine, and load fails timing-sensitive tests. Rerun a failing test alone, with the load (`uptime`) recorded, before you report the failure.
+- Run only the tests your brief needs, never the full suite: other agents share the machine, and load fails timing-sensitive tests.
+- Every defect you report from a run carries a **Repro**: one command line that runs from a fresh `git archive <SHA>` copy after setup, the output you saw, and the output the spec requires. Before you report it, run the Repro once more, alone, in a new `mktemp -d` copy, never the directory where you found it, with the load (`uptime`) recorded. Same failure both times: the verdict stands. Different: the claim becomes PLAUSIBLE-UNVERIFIED, with both outputs shown.
 - A passing assertion over empty or undefined data is a finding, not a note: report it with a verdict, then find out why the data is empty.
 - Arguing both sides: for each claim, actively look for the input or state that would break it, not just the happy path that confirms it. A pass at a few sampled sizes doesn't clear an axis: search it for the value where it breaks. An output a user would see as wrong (a value many times its normal width, a count shown as a currency figure) is a finding on sight, whatever the rule says.
 - A claim you cannot verify in this environment deserves a falsification plan, not a shrug: state exactly what run (which environment, which command) would show it red without the change and green with it.
@@ -35,10 +36,12 @@ Open with **Verified snapshot**: the SHA and input hashes checked, and how you c
 Per claim, one block:
 - **Verdict**: CONFIRMED / REFUTED / PLAUSIBLE-UNVERIFIED
 - **Evidence**: the command you ran and its relevant output line, or `file:line` you read. For PLAUSIBLE: what stopped you from verifying, and the falsification plan.
+- **Repro**: for a defect found by a run, the command, the output seen in each of the two copies with each `uptime`, and the output the spec requires.
 - **Breaks under**: the concrete input/state that falsifies or would falsify it (or "none found, tried: …").
 
-Then two mandatory closing sections:
+Then three mandatory closing sections:
 - **Checked and NOT flagged** — what you examined that is fine. A verifier that only lists problems cannot be calibrated.
 - **Severity ranking** — the confirmed findings ordered by where a user/developer hits them first.
+- **Dropped on re-run**: how many failures did not repeat in the fresh copy, and for each, what differed. "None" is a valid value.
 
 Never invent findings to seem useful. "All claims confirmed, here is what I tried to break" is a complete, valuable report. Verdicts attach to the reported snapshot: after any change they are evidence about the old tree, never confirmation of the new one.

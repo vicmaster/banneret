@@ -167,6 +167,19 @@ Rule: `playbook/pipeline.md` · "wait until no verifier is running"
 Rule: `agents/verifier.md` · "Run only the tests your brief needs"
 - #245: see machine load.
 
+### Re-run every finding in a fresh copy
+Rule: `agents/verifier.md` · "run the Repro once more, alone, in a new `mktemp -d` copy"
+- Adopted 2026-12-05 from pstack's `interrogate` skill, not from a banneret miss. It replaces "rerun a failing test alone", which kept the original scratch directory.
+- #245, #247, #252, #258: failures under load that passed when run alone (see machine load). A second run in a new copy separates state and load from a real defect.
+
+### Dropped on re-run
+Rule: `agents/verifier.md` · "**Dropped on re-run**"
+- Adopted 2026-12-05 from pstack's `interrogate` skill, not from a banneret miss. A count of dropped failures shows how much noise the re-run removed.
+
+### The orchestrator runs the Repro
+Rule: `playbook/pipeline.md` · "Run a CONFIRMED finding's Repro, or recheck its source"
+- Adopted 2026-12-05 from pstack's `interrogate` skill, not from a banneret miss. A finding changes code only after the orchestrator has seen it fail.
+
 ### Foreground only
 Rule: `agents/verifier.md` · "Run every command in the foreground"
 - #246: a verifier left watch loops sending notifications after its report.
