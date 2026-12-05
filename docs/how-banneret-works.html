@@ -276,8 +276,8 @@
       <div class="cards two">
         <article class="card">
           <p class="card-eyebrow">WHAT'S REALLY CODE</p>
-          <div class="card-header"><span class="card-dot coral"></span><h3>Compile and the log are the only code; the rest is contract</h3></div>
-          <p><code>src/compile.js</code> maps each file's frontmatter to a target: <code>.claude/agents/</code> and <code>commands/pipeline.md</code> (scouts on haiku), or <code>.codex/agents/*.toml</code> plus a managed <code>AGENTS.md</code> block. Only Codex enforces read-only, through <code>sandbox_mode</code>. In Claude Code, "sub-agents never write" holds because the agent follows the prose. <code>src/log.js</code> appends a run's decision log and checks its evidence pointers.</p>
+          <div class="card-header"><span class="card-dot coral"></span><h3>Compile, the log and snapshot are the only code; the rest is contract</h3></div>
+          <p><code>src/compile.js</code> maps each file's frontmatter to a target: <code>.claude/agents/</code> and <code>commands/pipeline.md</code> (scouts on haiku), or <code>.codex/agents/*.toml</code> plus a managed <code>AGENTS.md</code> block. Only Codex enforces read-only, through <code>sandbox_mode</code>. In Claude Code, "sub-agents never write" holds because the agent follows the prose. <code>src/log.js</code> appends a run's decision log and checks its evidence pointers; <code>src/snapshot.js</code> commits uncommitted work for verification without touching a branch or the index.</p>
         </article>
         <article class="card">
           <div class="card-header"><span class="card-dot muted"></span><h3>Every rule has a trial or a source</h3></div>

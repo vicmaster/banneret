@@ -40,6 +40,17 @@ Then, in your tool:
 
 Once proven, the pipeline uses it: verifiers run its Setup and Doctor as their preflight, a Drive lane runs the journeys the diff touches, and at the final verified revision the session refreshes the Proven line: today's date, and `unproven` dropped from the journeys a verifier ran green.
 
+## Snapshot
+
+Verification pins a commit, but the work under test is often uncommitted. `banneret snapshot` builds one without touching it:
+
+```bash
+npx banneret snapshot .banneret/verify.md .banneret/verify   # prints the full SHA
+git archive <that SHA> | tar -x -C "$(mktemp -d)"
+```
+
+It commits HEAD plus every tracked change plus the untracked paths you name (nothing else, so unrelated untracked dirs stay out), from a temp index with HEAD as parent. It never touches a branch, the real index, the stash or the working tree. The commit stays reachable under `refs/banneret/snapshots/`, so a SHA cited in a decision log survives `git gc`; delete those refs when you no longer need them.
+
 ## Decision log
 
 A pipeline run keeps an append-only decision log in the target repo, one TSV row per decision: spec freeze, each choice the spec didn't cover, each finding and what it changed, each fix with its red/green proof, each phase's spend. The closing report is written from it, so it doesn't depend on what the session still remembers at the end.

@@ -105,6 +105,10 @@ Rule: `playbook/pipeline.md` · "running the real tool path in a scratch copy"
 
 ## Phase 3
 
+### Snapshot uncommitted work with the command
+Rule: `playbook/pipeline.md` · "snapshots uncommitted work, touching no branch or index"
+- framesmith verify-recipe trial (2026-12-05): two sessions hand-rolled a temp-index snapshot. One swept unrelated untracked dirs (`reports/`, `research_notes/`) into the verified tree, and neither commit had a ref, so `git gc` could drop a SHA the decision log cites. `banneret snapshot` adds only tracked changes and the paths named, and keeps a ref.
+
 ### Every test tier first
 Rule: `playbook/pipeline.md` · "every tier the repo's runner has"
 - #245: a stale test that ran only in the browser tier reached the snapshot and cost findings in three verifiers.

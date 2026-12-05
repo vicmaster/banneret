@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
 import { compile, TARGETS, loadSources } from '../src/compile.js';
 import { appendRow, auditLog } from '../src/log.js';
+import { snapshot, SNAPSHOT_REFS } from '../src/snapshot.js';
 
 const KIT_ROOT = join(fileURLToPath(import.meta.url), '..', '..');
 
@@ -16,6 +17,7 @@ Usage:
   banneret list
   banneret log <file> <phase> <decision> <why> <evidence> <result>
   banneret audit <file>
+  banneret snapshot [<path>...]
 
 compile   Write the agent definitions and playbook for the chosen tool(s)
           into <dir> (default: current directory). Idempotent: re-running
@@ -32,6 +34,10 @@ audit     Check a decision log: six cells per row, evidence never empty,
           "commit <sha>", "<path>" or "<path>:<line>" inside the repo, relative
           to its root. URLs and "#123" are listed as not checked; prose and
           paths outside the repo are problems. Exit 1 on a problem.
+snapshot  Commit HEAD plus every tracked change plus the untracked paths
+          named, from a temp index, and print the full SHA. Touches no
+          branch, index, stash or working tree; keeps the commit under
+          ${SNAPSHOT_REFS}/<first 12 of the sha> so it survives gc.
 `);
 }
 
@@ -74,6 +80,8 @@ try {
       process.exit(2);
     }
     process.exitCode = await audit(rest[0]);
+  } else if (cmd === 'snapshot') {
+    console.log(snapshot({ paths: rest }));
   } else if (cmd === 'compile') {
     const args = parseFlags(rest);
     const targets = args.target === 'all' ? Object.keys(TARGETS) : [args.target];
