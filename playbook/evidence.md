@@ -238,6 +238,7 @@ Rule: `playbook/pipeline.md` · "at 3× your first intuition"
 Rule: `playbook/pipeline.md` · "Then start the decision log"
 - Adopted 2026-12-05 from pstack's `show-me-your-work` skill (Lauren Tan, cursor/plugins, MIT), not from a banneret miss. The closing report was written at the end from the orchestrator's memory, which may be compacted by then; a log appended during the run survives that.
 - banneret pstack-improvements build (2026-12-05): the first run to keep one; over 50 rows, written as the work happened, with every evidence pointer resolved by `banneret audit`.
+- framesmith verify-recipe trial (2026-12-05): the log ran to the end and passed audit, but eleven rows first failed because evidence was split on ", " only; the separator was rewritten in place, breaking append-only. `audit` now splits on a comma with optional space. A pre-made `runs/` dir got no `.gitignore`, and the first snapshot swept the log into the verified tree; `log` now writes it whenever missing.
 
 ## Closing report
 

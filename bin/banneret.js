@@ -24,7 +24,9 @@ compile   Write the agent definitions and playbook for the chosen tool(s)
 list      Show the canonical agents and playbook this kit ships.
 log       Append one row to a run's decision log (TSV, append-only). Stamps
           ts, writes the header on first use. Convention:
-          .banneret/runs/<YYYY-MM-DD>-<slug>.tsv, git-ignored on creation.
+          .banneret/runs/<YYYY-MM-DD>-<slug>.tsv. Writes .banneret/runs/.gitignore
+          whenever it is missing and never overwrites it: to commit logs, edit
+          that file (deleting it brings it back).
 audit     Check a decision log: six cells per row, evidence never empty,
           and every evidence pointer resolves. Pointers, comma-separated:
           "commit <sha>", "<path>" or "<path>:<line>" inside the repo, relative

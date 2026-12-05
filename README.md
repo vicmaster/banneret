@@ -49,9 +49,9 @@ npx banneret log .banneret/runs/2026-12-05-auth.tsv build "kept the old token fo
 npx banneret audit .banneret/runs/2026-12-05-auth.tsv
 ```
 
-`log` stamps the time, writes the header on first use, and turns tabs and newlines inside a cell into spaces. It never rewrites a row: a wrong row is corrected by a later one. When it creates `.banneret/runs/`, it adds a `.gitignore` there so logs stay out of Git until you remove it.
+`log` stamps the time, writes the header on first use, and turns tabs and newlines inside a cell into spaces. It never rewrites a row: a wrong row is corrected by a later one. Whenever `.banneret/runs/.gitignore` is missing, it writes one, so logs stay out of Git; it never overwrites an existing one. To commit logs, edit that file: deleting it brings it back.
 
-`audit` checks six cells per row, no empty evidence, and that every evidence pointer resolves: `commit <sha>` exists, `<path>` or `<path>:<line>` exists inside the repo, relative to its root. Separate several pointers with `, `. A URL or `#123` is listed as not checked. Prose (`tests green`), absolute paths and paths that leave the repo are problems, so evidence that lives elsewhere (a temp dir) is copied under `.banneret/runs/<slug>/` first. It exits 1 on any problem, and the playbook requires it to pass before the closing report.
+`audit` checks six cells per row, no empty evidence, and that every evidence pointer resolves: `commit <sha>` exists, `<path>` or `<path>:<line>` exists inside the repo, relative to its root. Separate several pointers with commas. A URL or `#123` is listed as not checked. Prose (`tests green`), absolute paths and paths that leave the repo are problems, so evidence that lives elsewhere (a temp dir) is copied under `.banneret/runs/<slug>/` first. It exits 1 on any problem, and the playbook requires it to pass before the closing report.
 
 ## The canonical format
 

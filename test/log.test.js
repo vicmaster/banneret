@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, writeFile, appendFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, rm, writeFile, appendFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
@@ -36,7 +36,7 @@ test('log writes the header once, stamps ts, and flattens tabs and newlines', as
   assert.equal(lines[2].split('\t')[2], 'line break');
 });
 
-test('log git-ignores .banneret/runs when it creates it, and only then', async () => {
+test('log git-ignores .banneret/runs whenever the file is missing, and never overwrites it', async () => {
   const { dir } = await repo();
   await appendRow(logIn(dir), ['spec', 'd', 'w', 'a.js', 'r'], NOW);
   const ignore = join(dir, '.banneret', 'runs', '.gitignore');
@@ -45,6 +45,15 @@ test('log git-ignores .banneret/runs when it creates it, and only then', async (
   await writeFile(ignore, 'kept by the user\n');
   await appendRow(join(dir, '.banneret', 'runs', 'other.tsv'), ['spec', 'd', 'w', 'a.js', 'r'], NOW);
   assert.equal(await readFile(ignore, 'utf8'), 'kept by the user\n');
+
+  await rm(ignore);
+  await appendRow(logIn(dir), ['spec', 'd', 'w', 'a.js', 'r'], NOW);
+  assert.equal(await readFile(ignore, 'utf8'), '*\n'); // deleting it brings it back
+
+  const made = await repo(); // runs/ already exists before the first log row
+  await mkdir(join(made.dir, '.banneret', 'runs', 'briefs'), { recursive: true });
+  await appendRow(logIn(made.dir), ['spec', 'd', 'w', 'a.js', 'r'], NOW);
+  assert.equal(await readFile(join(made.dir, '.banneret', 'runs', '.gitignore'), 'utf8'), '*\n');
 
   const elsewhere = await mkdtemp(join(tmpdir(), 'banneret-log-'));
   await appendRow(join(elsewhere, 'notes.tsv'), ['spec', 'd', 'w', 'x', 'r'], NOW);
@@ -55,16 +64,17 @@ test('log rejects the wrong number of cells', async () => {
   await assert.rejects(appendRow('x.tsv', ['only', 'four', 'cells', 'here']), /needs 5 cells/);
 });
 
-test('audit passes when every pointer resolves', async () => {
+test('audit passes when every pointer resolves, with or without a space after the comma', async () => {
   const { dir, sha } = await repo();
   const file = logIn(dir);
   await appendRow(file, ['spec', 'd', 'w', `commit ${sha.slice(0, 7)}`, 'r'], NOW);
   await appendRow(file, ['build', 'd', 'w', 'a.js, a.js:3', 'r'], NOW);
+  await appendRow(file, ['fix', 'd', 'w', `a.js,a.js:1,commit ${sha}`, 'r'], NOW);
 
   const result = await auditLog(file);
   assert.deepEqual(result.problems, []);
-  assert.equal(result.rows, 2);
-  assert.equal(result.checked, 3);
+  assert.equal(result.rows, 3);
+  assert.equal(result.checked, 6);
 });
 
 test('audit fails on each kind of unresolved pointer and malformed row', async () => {
