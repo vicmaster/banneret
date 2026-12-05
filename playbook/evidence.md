@@ -127,6 +127,18 @@ Rule: `agents/verifier.md` · "only by a timeout is a survivor"
 Rule: `agents/verifier.md` · "Find an input the docs allow that the gate doesn't cover"
 - #252: four real holes after conformance passed every acceptance; its 65-seed sweep came back clean.
 
+### Recipe preflight
+Rule: `agents/verifier.md` · "its Setup and Doctor are your preflight"
+- Adopted 2026-12-05 from pstack's `create-verification-skill` skill, not from a banneret miss. Every run re-derived how to make a scratch copy runnable; see "Preflight in every copy", "Fresh scratch directories" and "Symlink dependencies into scratch copies".
+
+### Drive lane
+Rule: `playbook/pipeline.md` · "one verifier drives the journeys the diff touches"
+- Adopted 2026-12-05 from pstack's `create-verification-skill` skill, not from a banneret miss. No lane drove the real app the way a user does.
+
+### A touched feature with no journey
+Rule: `agents/verifier.md` · "A feature the diff touches that has no journey is a finding"
+- Adopted 2026-12-05 from pstack's `create-verification-skill` skill, not from a banneret miss.
+
 ### Steward and cold-reader lanes
 Rule: `playbook/pipeline.md` · "split the lanes"
 - #235: the steward found eight over-claims the cold-reader didn't flag.
@@ -175,6 +187,7 @@ Rule: `agents/verifier.md` · "run the Repro once more, alone, in a new `mktemp 
 ### Dropped on re-run
 Rule: `agents/verifier.md` · "**Dropped on re-run**"
 - Adopted 2026-12-05 from pstack's `interrogate` skill, not from a banneret miss. A count of dropped failures shows how much noise the re-run removed.
+- banneret pstack-improvements build (2026-12-05): both recipe-proof verifiers reported the section; "None" both times, with load about 2.
 
 ### The orchestrator runs the Repro
 Rule: `playbook/pipeline.md` · "Run a CONFIRMED finding's Repro, or recheck its source"
@@ -219,16 +232,35 @@ Rule: `playbook/pipeline.md` · "deadline at about twice its expected time"
 Rule: `playbook/pipeline.md` · "at 3× your first intuition"
 - Early trials (0.1.0): sub-agent spend ran about 3× naive estimates.
 - #252, #253, #257: the phase 0 spec verifier ran 1.35×, 1.45× and 2.4× its budget.
+- banneret pstack-improvements build (2026-12-05): the recipe scout, already budgeted at 3×, ran 2.25× that (90k against 40k).
 
 ### Decision log
 Rule: `playbook/pipeline.md` · "Then start the decision log"
 - Adopted 2026-12-05 from pstack's `show-me-your-work` skill (Lauren Tan, cursor/plugins, MIT), not from a banneret miss. The closing report was written at the end from the orchestrator's memory, which may be compacted by then; a log appended during the run survives that.
+- banneret pstack-improvements build (2026-12-05): the first run to keep one; over 50 rows, written as the work happened, with every evidence pointer resolved by `banneret audit`.
 
 ## Closing report
 
 ### Report from an audited log
 Rule: `playbook/pipeline.md` · "Write it from the log once `npx banneret audit` passes on it"
 - Adopted 2026-12-05 from pstack's `show-me-your-work` skill, not from a banneret miss. pstack audits the log by reading the transcript; here `banneret audit` checks the evidence pointers by code.
+- banneret pstack-improvements build (2026-12-05): the final report to the planning session was written from the log after `banneret audit` exited 0.
+
+## Verify recipe
+
+### Prove the recipe before trusting it
+Rule: `playbook/verify-recipe.md` · "A recipe nobody ran is a draft"
+- Adopted 2026-12-05 from pstack's `create-verification-skill` skill, not from a banneret miss.
+- banneret pstack-improvements build (2026-12-05): the first proof confirmed all six claims but found that journey 1's evidence held only file paths, so its end state could not be re-read once the journey removed its temp dir. One fix round copied the end state into evidence; the second proof confirmed it from the evidence alone.
+
+### Broken twin per journey
+Rule: `playbook/verify-recipe.md` · "a wrong input or one-line mutation that must make it exit non-zero"
+- Adopted 2026-12-05 from pstack's `create-verification-skill` skill, not from a banneret miss. Hard rule 7 applied to the recipe: a journey that exits 0 counts only if it could have failed.
+- banneret pstack-improvements build (2026-12-05): journey 1's twin (the wrong target) exited 1 with the named message in both proof rounds.
+
+### Refresh the Proven line at the final revision
+Rule: `playbook/pipeline.md` · "refresh the recipe's Proven line"
+- Adopted 2026-12-05 from pstack's `create-verification-skill` skill, not from a banneret miss. The line carries a date and a runtime, not a SHA: a file cannot name the commit that contains it, snapshot commits get pruned, and squash merges drop branch SHAs. `git log -1 .banneret/verify.md` names the commit.
 
 ## Watching
 

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,6 +22,10 @@ test('claude target emits agents with mapped model and the pipeline command', as
   const cmd = await readFile(join(dir, '.claude', 'commands', 'pipeline.md'), 'utf8');
   assert.match(cmd, /\$ARGUMENTS/);
   assert.match(cmd, /3b · Second round on the fixes/);
+  const recipe = await readFile(join(dir, '.claude', 'commands', 'verify-recipe.md'), 'utf8');
+  assert.match(recipe, /^description: Write and prove this repo's verify recipe/m);
+  assert.match(recipe, /\$ARGUMENTS/);
+  assert.match(recipe, /broken twin/);
 });
 
 test('codex target emits required TOML fields and enforces read-only scouts', async () => {
@@ -44,6 +49,24 @@ test('codex AGENTS.md block is idempotent and preserves existing content', async
   assert.match(content, /Existing instructions\./);
   assert.equal(content.match(/banneret:pipeline/g).length, 2); // one open + one close marker
   assert.match(content, /explicitly spawn/);
+});
+
+test('codex target writes the verify recipe beside AGENTS.md and points to it from the block', async () => {
+  const dir = await out();
+  await compile({ root: ROOT, outDir: dir, targets: ['codex'] });
+  await compile({ root: ROOT, outDir: dir, targets: ['codex'] }); // run twice
+  const recipe = await readFile(join(dir, '.codex', 'banneret', 'verify-recipe.md'), 'utf8');
+  assert.match(recipe, /broken twin/);
+  const agentsMd = await readFile(join(dir, 'AGENTS.md'), 'utf8');
+  assert.equal(agentsMd.match(/follow \.codex\/banneret\/verify-recipe\.md/g).length, 1);
+  assert.doesNotMatch(agentsMd, /broken twin/); // the procedure stays out of AGENTS.md
+});
+
+test('list shows the agents, the pipeline and the verify recipe', () => {
+  const list = execFileSync('node', [join(ROOT, 'bin', 'banneret.js'), 'list'], { encoding: 'utf8' });
+  assert.match(list, /^scout \(cheap, read\) — Read-only reconnaissance\.$/m);
+  assert.match(list, /^pipeline — /m);
+  assert.match(list, /^verify-recipe — Write and prove this repo's verify recipe \(\.banneret\/verify\.md\), .+\.$/m);
 });
 
 test('parseCanonical rejects missing frontmatter and missing keys', () => {

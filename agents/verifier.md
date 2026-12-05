@@ -16,6 +16,7 @@ It must also pin the **verification snapshot**: repository plus full commit SHA,
 Rules:
 - You may read anything and run anything read-only or test-only (the test suite, repros in a scratch dir). You never edit project files, never commit, never "quickly fix" what you found.
 - Run every command in the foreground: no background processes, no `&`, no monitors or wait loops. Nothing you start may outlive your report.
+- When the snapshot has `.banneret/verify.md` with a `Proven:` line, its Setup and Doctor are your preflight: run them in your copy before anything else. A step that fails is a finding (stale recipe), reported first.
 - Verify against the frozen spec/contract when one exists, not against what the implementation happens to do. Divergence between spec and code is a finding even when the code "works".
 - Run only the tests your brief needs, never the full suite: other agents share the machine, and load fails timing-sensitive tests.
 - Every defect you report from a run carries a **Repro**: one command line that runs from a fresh `git archive <SHA>` copy after setup, the output you saw, and the output the spec requires. Before you report it, run the Repro once more, alone, in a new `mktemp -d` copy, never the directory where you found it, with the load (`uptime`) recorded. Same failure both times: the verdict stands. Different: the claim becomes PLAUSIBLE-UNVERIFIED, with both outputs shown.
@@ -26,6 +27,8 @@ Rules:
 ## Lanes
 
 **Test adequacy.** Mutate each rule, threshold and branch. Run each mutant against the one or two test files that exercise its code, and rerun only the survivors against every test file that can reach that code. A mutant "killed" only by a timeout is a survivor. Mark equivalent mutants and say why. Report the survivors, and every asserted pass that has no twin that must fail.
+
+**Drive.** Run the journeys your brief names, each through the recipe's own command. Report each with its command, exit code and evidence path. A feature the diff touches that has no journey is a finding, not a pass.
 
 **Gate attack.** Find an input the docs allow that the gate doesn't cover. Report clean sweeps under "Checked and NOT flagged" with their size (seeds, structures, widths): a clean sweep is a useful negative.
 

@@ -54,6 +54,8 @@ async function audit(file) {
   return problems.length ? 1 : 0;
 }
 
+const firstSentence = (text) => text.split(/(?<=\.)\s/)[0];
+
 const [cmd, ...rest] = process.argv.slice(2);
 
 try {
@@ -80,9 +82,9 @@ try {
     }
   } else if (cmd === 'list') {
     parseFlags(rest);
-    const { agents, playbook } = await loadSources(KIT_ROOT);
-    for (const a of agents) console.log(`${a.meta.name} (${a.meta.tier ?? 'standard'}, ${a.meta.access ?? 'read'}) — ${a.meta.summary.split('.')[0]}.`);
-    console.log(`pipeline — ${playbook.meta.summary.split('.')[0]}.`);
+    const { agents, playbook, recipe } = await loadSources(KIT_ROOT);
+    for (const a of agents) console.log(`${a.meta.name} (${a.meta.tier ?? 'standard'}, ${a.meta.access ?? 'read'}) — ${firstSentence(a.meta.summary)}`);
+    for (const p of [playbook, recipe]) console.log(`${p.meta.name} — ${firstSentence(p.meta.summary)}`);
   } else {
     usage();
     process.exit(cmd ? 2 : 0);

@@ -9,6 +9,7 @@ import { join, dirname } from 'node:path';
 const TIER_TO_CLAUDE_MODEL = { cheap: 'haiku', standard: 'sonnet' };
 const MARKER_OPEN = '<!-- banneret:pipeline -->';
 const MARKER_CLOSE = '<!-- /banneret:pipeline -->';
+const CODEX_RECIPE = '.codex/banneret/verify-recipe.md'; // posix: it is also printed into AGENTS.md
 
 export function parseCanonical(raw, file) {
   const m = raw.match(/^---\n([\s\S]*?)\n---\n?/);
@@ -33,9 +34,14 @@ export async function loadSources(root) {
     const file = join(agentsDir, entry);
     agents.push({ file, ...parseCanonical(await readFile(file, 'utf8'), file) });
   }
-  const playbookFile = join(root, 'playbook', 'pipeline.md');
-  const playbook = { file: playbookFile, ...parseCanonical(await readFile(playbookFile, 'utf8'), playbookFile) };
-  return { agents, playbook };
+  const playbook = await loadPlaybook(root, 'pipeline.md');
+  const recipe = await loadPlaybook(root, 'verify-recipe.md');
+  return { agents, playbook, recipe };
+}
+
+async function loadPlaybook(root, name) {
+  const file = join(root, 'playbook', name);
+  return { file, ...parseCanonical(await readFile(file, 'utf8'), file) };
 }
 
 // ---------- Claude Code target ----------
@@ -45,11 +51,18 @@ function claudeAgent({ meta, body }) {
   return `---\nname: ${meta.name}\ndescription: ${meta.summary}\nmodel: ${model}\n---\n\n${body}\n`;
 }
 
-function claudeCommand(playbook) {
-  return `---\ndescription: ${playbook.meta.summary}\n---\n\nRun the sub-agent pipeline for: $ARGUMENTS\n\n${playbook.body}\n`;
+function claudeCommand(playbook, lead) {
+  return `---\ndescription: ${playbook.meta.summary}\n---\n\n${lead}\n\n${playbook.body}\n`;
 }
 
-async function emitClaude({ agents, playbook }, outDir) {
+async function writeCommand(outDir, name, content) {
+  const path = join(outDir, '.claude', 'commands', `${name}.md`);
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, content);
+  return path;
+}
+
+async function emitClaude({ agents, playbook, recipe }, outDir) {
   const written = [];
   for (const agent of agents) {
     const path = join(outDir, '.claude', 'agents', `${agent.meta.name}.md`);
@@ -57,10 +70,8 @@ async function emitClaude({ agents, playbook }, outDir) {
     await writeFile(path, claudeAgent(agent));
     written.push(path);
   }
-  const cmd = join(outDir, '.claude', 'commands', 'pipeline.md');
-  await mkdir(dirname(cmd), { recursive: true });
-  await writeFile(cmd, claudeCommand(playbook));
-  written.push(cmd);
+  written.push(await writeCommand(outDir, 'pipeline', claudeCommand(playbook, 'Run the sub-agent pipeline for: $ARGUMENTS')));
+  written.push(await writeCommand(outDir, 'verify-recipe', claudeCommand(recipe, 'Write and prove the verify recipe for this repo. Notes from the user: $ARGUMENTS')));
   return written;
 }
 
@@ -88,11 +99,12 @@ function codexPipelineBlock(playbook) {
     '## Pipeline (banneret)\n\n' +
     'When asked to run the pipeline on a task, follow the playbook below. Codex only ' +
     'spawns subagents when explicitly asked, so at each fan-out phase explicitly spawn ' +
-    'the named agents (defined in .codex/agents/).\n';
+    'the named agents (defined in .codex/agents/).\n\n' +
+    `When asked to write or refresh this repo's verify recipe (.banneret/verify.md), follow ${CODEX_RECIPE}.\n`;
   return `${MARKER_OPEN}\n${preamble}\n${playbook.body}\n${MARKER_CLOSE}`;
 }
 
-async function emitCodex({ agents, playbook }, outDir) {
+async function emitCodex({ agents, playbook, recipe }, outDir) {
   const written = [];
   for (const agent of agents) {
     const path = join(outDir, '.codex', 'agents', `${agent.meta.name}.toml`);
@@ -100,6 +112,11 @@ async function emitCodex({ agents, playbook }, outDir) {
     await writeFile(path, codexAgent(agent));
     written.push(path);
   }
+  const recipePath = join(outDir, CODEX_RECIPE);
+  await mkdir(dirname(recipePath), { recursive: true });
+  await writeFile(recipePath, `# Verify recipe (banneret)\n\n${recipe.body}\n`);
+  written.push(recipePath);
+
   const agentsMd = join(outDir, 'AGENTS.md');
   const block = codexPipelineBlock(playbook);
   let content;
