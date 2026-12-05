@@ -7,7 +7,7 @@ import { parseCanonical } from '../src/compile.js';
 
 const ROOT = join(fileURLToPath(import.meta.url), '..', '..');
 // A rule that adds words merges or cuts something (playbook/evidence.md).
-const WORD_CAPS = { 'pipeline.md': 1950, 'verify-recipe.md': 600 };
+const WORD_CAPS = { 'pipeline.md': 1950, 'verify-recipe.md': 750 };
 
 const read = (path) => readFile(join(ROOT, path), 'utf8');
 

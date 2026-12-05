@@ -16,7 +16,7 @@ The evidence on multi-agent coding is narrower than the hype: parallel writers d
 
 Verification is pinned: briefs and reports name the exact commit (plus hashes for inputs outside it), uncommitted work gets a committed snapshot first, and any later change makes earlier verdicts stale until re-verified. This is a contract the agents follow, not an automatic Git gate enforced by the compiler.
 
-Every rule in the playbook traces to a real trial run (twenty-one so far), not to a diagram. The exception is practices adopted from outside, marked as adopted with their source in the evidence file: the decision log, re-running every finding, and the verify recipe, from [pstack](https://github.com/cursor/plugins) (Lauren Tan, MIT). They earn trial lines like any other rule, or get cut. The trials behind each rule are logged in [`playbook/evidence.md`](playbook/evidence.md), which isn't compiled, so the prompt carries only the rules. A miss seen once is watched there; it becomes a rule on its second occurrence, or at once if severe. `pipeline.md` has a word cap that `npm test` enforces, so a new rule merges or cuts something else.
+Every rule in the playbook traces to a real trial run (twenty-two so far), not to a diagram. The exception is practices adopted from outside, marked as adopted with their source in the evidence file: the decision log, re-running every finding, and the verify recipe, from [pstack](https://github.com/cursor/plugins) (Lauren Tan, MIT). They earn trial lines like any other rule, or get cut. The trials behind each rule are logged in [`playbook/evidence.md`](playbook/evidence.md), which isn't compiled, so the prompt carries only the rules. A miss seen once is watched there; it becomes a rule on its second occurrence, or at once if severe. `pipeline.md` has a word cap that `npm test` enforces, so a new rule merges or cuts something else.
 
 ## Install & use
 
@@ -36,9 +36,20 @@ Then, in your tool:
 
 ## Verify recipe
 
-`/verify-recipe` (or, in Codex, asking for the verify recipe) writes `.banneret/verify.md` in the target repo: how to make a fresh `git archive` copy runnable (Setup), one read-only check that it is worth driving (Doctor), 3 to 5 user journeys, Cleanup, and what it doesn't cover. A journey is one foreground command that drives a feature through the real user path, writes evidence and exits 0 when the feature works; each has a broken twin that must exit non-zero. One scout reads the repo, the session writes the recipe, and one verifier proves it in a fresh copy. Only then does the file get its first line, `Proven: <date> · <runtime>`; until then it says `Status: draft`. The commit is not in the file: `git log -1 .banneret/verify.md` names it.
+`/verify-recipe` (or, in Codex, asking for the verify recipe) writes `.banneret/verify.md` in the target repo: how to make a fresh `git archive` copy runnable (Setup), one read-only check that it is worth driving (Doctor), 3 to 5 user journeys, Cleanup, and what it doesn't cover. A journey is one foreground command that drives a feature through the real user path in its own data dir, working dir and free ports, never the user's. It writes evidence to `$VERIFY_EVIDENCE/<journey>/` and exits 0 when every check passed, 1 when a check failed, 2 when it crashed. Each has a broken twin, a wrong input that must exit 1 for a stated reason, with its evidence under `$VERIFY_EVIDENCE/twins/`. Per-run values are shell variables, and Setup prints one `export` line to paste before later blocks. One scout reads the repo, the session writes the recipe and dry-runs all of it in a fresh copy, then `npx banneret snapshot` pins it and one verifier proves it in another. Only then does the file get its first line, `Proven: <date> · <runtime> · journeys <numbers> of <total>`; until then it says `Status: draft`. That line and the dropped `unproven` marks are the only differences from the proven snapshot. Once the file is committed, `git log -1 .banneret/verify.md` names the commit.
 
 Once proven, the pipeline uses it: verifiers run its Setup and Doctor as their preflight, a Drive lane runs the journeys the diff touches, and at the final verified revision the session refreshes the Proven line: today's date, and `unproven` dropped from the journeys a verifier ran green.
+
+## Snapshot
+
+Verification pins a commit, but the work under test is often uncommitted. `banneret snapshot` builds one without touching it:
+
+```bash
+npx banneret snapshot .banneret/verify.md .banneret/verify   # prints the full SHA
+git archive <that SHA> | tar -x -C "$(mktemp -d)"
+```
+
+It commits HEAD plus every tracked change plus the untracked paths you name (nothing else, so unrelated untracked dirs stay out), from a temp index with HEAD as parent. It never touches a branch, the real index, the stash or the working tree. The commit stays reachable under `refs/banneret/snapshots/`, so a SHA cited in a decision log survives `git gc`; delete those refs when you no longer need them.
 
 ## Decision log
 
@@ -49,9 +60,9 @@ npx banneret log .banneret/runs/2026-12-05-auth.tsv build "kept the old token fo
 npx banneret audit .banneret/runs/2026-12-05-auth.tsv
 ```
 
-`log` stamps the time, writes the header on first use, and turns tabs and newlines inside a cell into spaces. It never rewrites a row: a wrong row is corrected by a later one. When it creates `.banneret/runs/`, it adds a `.gitignore` there so logs stay out of Git until you remove it.
+`log` stamps the time, writes the header on first use, and turns tabs and newlines inside a cell into spaces. It never rewrites a row: a wrong row is corrected by a later one. Whenever `.banneret/runs/.gitignore` is missing, it writes one, so logs stay out of Git; it never overwrites an existing one. To commit logs, edit that file: deleting it brings it back.
 
-`audit` checks six cells per row, no empty evidence, and that every evidence pointer resolves: `commit <sha>` exists, `<path>` or `<path>:<line>` exists inside the repo, relative to its root. Separate several pointers with `, `. A URL or `#123` is listed as not checked. Prose (`tests green`), absolute paths and paths that leave the repo are problems, so evidence that lives elsewhere (a temp dir) is copied under `.banneret/runs/<slug>/` first. It exits 1 on any problem, and the playbook requires it to pass before the closing report.
+`audit` checks six cells per row, no empty evidence, and that every evidence pointer resolves: `commit <sha>` exists, `<path>` or `<path>:<line>` exists inside the repo, relative to its root. Separate several pointers with commas. A URL or `#123` is listed as not checked. Prose (`tests green`), absolute paths and paths that leave the repo are problems, so evidence that lives elsewhere (a temp dir) is copied under `.banneret/runs/<slug>/` first. It exits 1 on any problem, and the playbook requires it to pass before the closing report.
 
 ## The canonical format
 

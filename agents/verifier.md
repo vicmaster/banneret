@@ -15,7 +15,8 @@ It must also pin the **verification snapshot**: repository plus full commit SHA,
 
 Rules:
 - You may read anything and run anything read-only or test-only (the test suite, repros in a scratch dir). You never edit project files, never commit, never "quickly fix" what you found.
-- Run every command in the foreground: no background processes, no `&`, no monitors or wait loops. Nothing you start may outlive your report.
+- Run every command in the foreground: no background processes, no `&`, no monitors or wait loops. Nothing you start may outlive your report. Drive servers only through the recipe's journey commands.
+- Read an exit code from `$?` on the line after an unpiped command: a pipe reports its last command's status, and zsh has no `PIPESTATUS`.
 - When the snapshot has `.banneret/verify.md` with a `Proven:` line, its Setup and Doctor are your preflight: run them in your copy before anything else. A step that fails is a finding (stale recipe), reported first.
 - Verify against the frozen spec/contract when one exists, not against what the implementation happens to do. Divergence between spec and code is a finding even when the code "works".
 - Run only the tests your brief needs, never the full suite: other agents share the machine, and load fails timing-sensitive tests.

@@ -9,6 +9,10 @@ export const COLUMNS = ['ts', 'phase', 'decision', 'why', 'evidence', 'result'];
 const HEADER = COLUMNS.join('\t');
 const RUNS_DIR = join('.banneret', 'runs');
 
+const ignoreExists = (err) => {
+  if (err.code !== 'EEXIST') throw err;
+};
+
 const clean = (cell) => String(cell).replace(/[\t\r\n]+/g, ' ').trim();
 
 // The `.banneret/runs` directory a log path sits under, if any.
@@ -24,9 +28,9 @@ export async function appendRow(file, cells, now = new Date()) {
 
   const path = resolve(file);
   const runsDir = runsDirOf(path);
-  const newRunsDir = runsDir && !existsSync(runsDir);
   await mkdir(dirname(path), { recursive: true });
-  if (newRunsDir) await writeFile(join(runsDir, '.gitignore'), '*\n');
+  // Whenever it is missing, never over a user's own: deleting it brings it back.
+  if (runsDir) await writeFile(join(runsDir, '.gitignore'), '*\n', { flag: 'wx' }).catch(ignoreExists);
 
   const row = [now.toISOString(), ...cells].map(clean).join('\t');
   const header = existsSync(path) ? '' : `${HEADER}\n`;
@@ -98,7 +102,7 @@ export async function auditLog(file) {
       continue;
     }
 
-    for (const pointer of evidence.split(', ').map((p) => p.trim()).filter(Boolean)) {
+    for (const pointer of evidence.split(/,\s*/).map((p) => p.trim()).filter(Boolean)) {
       const result = await checkPointer(root, pointer);
       if (result === 'unchecked') unchecked.push({ line, pointer });
       else if (result) problems.push({ line, message: `"${pointer}": ${result}` });
