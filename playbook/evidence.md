@@ -8,6 +8,7 @@ Why each rule in the playbook and agent contracts exists. `compile` doesn't read
 - Prefer folding a new case into an existing rule, especially hard rules 6 and 7, over adding a sentence.
 - `pipeline.md` has a word cap, enforced by `npm test`. A rule that adds words has to merge or cut something else.
 - A trial that only confirms a rule adds a line to its entry here, never to the playbook.
+- A practice adopted from outside enters marked as adopted, with its source. It earns trial lines like any other rule, and is cut at the next consolidation if no run used it.
 
 Trials are framesmith PRs (vicmaster/framesmith#N) unless named otherwise.
 
@@ -205,6 +206,16 @@ Rule: `playbook/pipeline.md` · "deadline at about twice its expected time"
 Rule: `playbook/pipeline.md` · "at 3× your first intuition"
 - Early trials (0.1.0): sub-agent spend ran about 3× naive estimates.
 - #252, #253, #257: the phase 0 spec verifier ran 1.35×, 1.45× and 2.4× its budget.
+
+### Decision log
+Rule: `playbook/pipeline.md` · "Then start the decision log"
+- Adopted 2026-12-05 from pstack's `show-me-your-work` skill (Lauren Tan, cursor/plugins, MIT), not from a banneret miss. The closing report was written at the end from the orchestrator's memory, which may be compacted by then; a log appended during the run survives that.
+
+## Closing report
+
+### Report from an audited log
+Rule: `playbook/pipeline.md` · "Write it from the log once `npx banneret audit` passes on it"
+- Adopted 2026-12-05 from pstack's `show-me-your-work` skill, not from a banneret miss. pstack audits the log by reading the transcript; here `banneret audit` checks the evidence pointers by code.
 
 ## Watching
 

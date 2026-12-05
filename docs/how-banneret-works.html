@@ -71,7 +71,7 @@
     <header class="header">
       <p class="eyebrow">banneret · as it works today</p>
       <h1>How banneret works</h1>
-      <p class="subtitle">A playbook and three agent contracts, compiled into Claude Code or Codex. One session builds; sub-agents only read and check. Every rule in the playbook came from a trial run.</p>
+      <p class="subtitle">A playbook and three agent contracts, compiled into Claude Code or Codex. One session builds; sub-agents only read and check. Every rule in the playbook came from a trial run, except a few adopted from outside with their source named.</p>
     </header>
 
     <section class="figure">
@@ -276,15 +276,16 @@
       <div class="cards two">
         <article class="card">
           <p class="card-eyebrow">WHAT'S REALLY CODE</p>
-          <div class="card-header"><span class="card-dot coral"></span><h3>Compile is the only code; the rest is contract</h3></div>
-          <p><code>src/compile.js</code> maps each file's frontmatter to a target: <code>.claude/agents/</code> and <code>commands/pipeline.md</code> (scouts on haiku), or <code>.codex/agents/*.toml</code> plus a managed <code>AGENTS.md</code> block. Only Codex enforces read-only, through <code>sandbox_mode</code>. In Claude Code, "sub-agents never write" holds because the agent follows the prose.</p>
+          <div class="card-header"><span class="card-dot coral"></span><h3>Compile and the log are the only code; the rest is contract</h3></div>
+          <p><code>src/compile.js</code> maps each file's frontmatter to a target: <code>.claude/agents/</code> and <code>commands/pipeline.md</code> (scouts on haiku), or <code>.codex/agents/*.toml</code> plus a managed <code>AGENTS.md</code> block. Only Codex enforces read-only, through <code>sandbox_mode</code>. In Claude Code, "sub-agents never write" holds because the agent follows the prose. <code>src/log.js</code> appends a run's decision log and checks its evidence pointers.</p>
         </article>
         <article class="card">
-          <div class="card-header"><span class="card-dot muted"></span><h3>Every rule has a trial</h3></div>
+          <div class="card-header"><span class="card-dot muted"></span><h3>Every rule has a trial or a source</h3></div>
           <ul>
             <li>reeve, lead-scoring-crm, framesmith</li>
             <li>Each rule's trials are logged in <code>playbook/evidence.md</code>, outside the prompt</li>
             <li>A one-off miss is watched; a second one makes a rule</li>
+            <li>An adopted practice names its source and must earn trials</li>
             <li>A word cap on the playbook: new rules merge or cut</li>
           </ul>
         </article>

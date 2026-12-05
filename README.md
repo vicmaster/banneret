@@ -16,7 +16,7 @@ The evidence on multi-agent coding is narrower than the hype: parallel writers d
 
 Verification is pinned: briefs and reports name the exact commit (plus hashes for inputs outside it), uncommitted work gets a committed snapshot first, and any later change makes earlier verdicts stale until re-verified. This is a contract the agents follow, not an automatic Git gate enforced by the compiler.
 
-Every rule in the playbook traces to a real trial run (twenty-one so far), not to a diagram. The trials behind each rule are logged in [`playbook/evidence.md`](playbook/evidence.md), which isn't compiled, so the prompt carries only the rules. A miss seen once is watched there; it becomes a rule on its second occurrence, or at once if severe. `pipeline.md` has a word cap that `npm test` enforces, so a new rule merges or cuts something else.
+Every rule in the playbook traces to a real trial run (twenty-one so far), not to a diagram. The exception is practices adopted from outside, marked as adopted with their source in the evidence file: the decision log, from [pstack](https://github.com/cursor/plugins) (Lauren Tan, MIT). They earn trial lines like any other rule, or get cut. The trials behind each rule are logged in [`playbook/evidence.md`](playbook/evidence.md), which isn't compiled, so the prompt carries only the rules. A miss seen once is watched there; it becomes a rule on its second occurrence, or at once if severe. `pipeline.md` has a word cap that `npm test` enforces, so a new rule merges or cuts something else.
 
 ## Install & use
 
@@ -33,6 +33,19 @@ Then, in your tool:
 
 - **Claude Code**: `/pipeline <task>` runs the playbook; `scout`, `verifier` and `cold-reader` are available as subagents (scouts on a cheap model by default).
 - **Codex**: ask to run the pipeline on a task; the managed `AGENTS.md` block carries the playbook, and the agents live in `.codex/agents/` (scouts compiled with `sandbox_mode = "read-only"` — the read-only rule is enforced by the sandbox, not just prose). Codex spawns subagents only when asked, which is exactly how the playbook invokes them.
+
+## Decision log
+
+A pipeline run keeps an append-only decision log in the target repo, one TSV row per decision: spec freeze, each choice the spec didn't cover, each finding and what it changed, each fix with its red/green proof, each phase's spend. The closing report is written from it, so it doesn't depend on what the session still remembers at the end.
+
+```bash
+npx banneret log .banneret/runs/2026-12-05-auth.tsv build "kept the old token format" "spec silent; clients pin it" "src/auth.js:42" "tests green"
+npx banneret audit .banneret/runs/2026-12-05-auth.tsv
+```
+
+`log` stamps the time, writes the header on first use, and turns tabs and newlines inside a cell into spaces. It never rewrites a row: a wrong row is corrected by a later one. When it creates `.banneret/runs/`, it adds a `.gitignore` there so logs stay out of Git until you remove it.
+
+`audit` checks six cells per row, no empty evidence, and that every evidence pointer resolves: `commit <sha>` exists, `<path>` or `<path>:<line>` exists inside the repo, relative to its root. Separate several pointers with `, `. A URL or `#123` is listed as not checked. Prose (`tests green`), absolute paths and paths that leave the repo are problems, so evidence that lives elsewhere (a temp dir) is copied under `.banneret/runs/<slug>/` first. It exits 1 on any problem, and the playbook requires it to pass before the closing report.
 
 ## The canonical format
 
