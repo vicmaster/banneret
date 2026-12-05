@@ -6,15 +6,18 @@ import { fileURLToPath } from 'node:url';
 import { parseCanonical } from '../src/compile.js';
 
 const ROOT = join(fileURLToPath(import.meta.url), '..', '..');
-const WORD_CAP = 1950; // a rule that adds words merges or cuts something (playbook/evidence.md)
+// A rule that adds words merges or cuts something (playbook/evidence.md).
+const WORD_CAPS = { 'pipeline.md': 1950, 'verify-recipe.md': 600 };
 
 const read = (path) => readFile(join(ROOT, path), 'utf8');
 
-test('pipeline.md stays under its word cap', async () => {
-  const { body } = parseCanonical(await read('playbook/pipeline.md'), 'pipeline.md');
-  const words = body.split(/\s+/).filter(Boolean).length;
-  assert.ok(words <= WORD_CAP, `pipeline.md has ${words} words, cap is ${WORD_CAP}`);
-});
+for (const [name, cap] of Object.entries(WORD_CAPS)) {
+  test(`${name} stays under its word cap`, async () => {
+    const { body } = parseCanonical(await read(`playbook/${name}`), name);
+    const words = body.split(/\s+/).filter(Boolean).length;
+    assert.ok(words <= cap, `${name} has ${words} words, cap is ${cap}`);
+  });
+}
 
 test('every evidence entry is a rule anchored in its file, or marked watching', async () => {
   const evidence = await read('playbook/evidence.md');
