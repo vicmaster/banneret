@@ -21,6 +21,7 @@ Every rule in the playbook traces to a real trial run (twenty-two so far), not t
 ## Install & use
 
 ```bash
+npx banneret init                    # a repo's first setup in one go (see Init below)
 npx banneret compile                 # emit for every supported tool, into ./
 npx banneret compile --target claude # just .claude/agents/ + .claude/commands/pipeline.md
 npx banneret compile --target codex  # just .codex/agents/*.toml + a managed AGENTS.md block
@@ -33,6 +34,20 @@ Then, in your tool:
 
 - **Claude Code**: `/pipeline <task>` runs the playbook; `/verify-recipe` writes and proves the repo's verify recipe; `scout`, `verifier` and `cold-reader` are available as subagents (scouts on a cheap model by default).
 - **Codex**: ask to run the pipeline on a task; the managed `AGENTS.md` block carries the playbook, and the agents live in `.codex/agents/` (scouts compiled with `sandbox_mode = "read-only"` — the read-only rule is enforced by the sandbox, not just prose). Codex spawns subagents only when asked, which is exactly how the playbook invokes them. The verify recipe procedure lands in `.codex/banneret/verify-recipe.md`, with one pointer line in the managed block.
+
+## Init
+
+`npx banneret init` does a new repo's first setup, or brings an existing repo up to it:
+
+- **Rules.** `CLAUDE.md` as a skeleton to fill, with `AGENTS.md` linked to it (for Codex, `AGENTS.md` itself). `--rules <file>` copies your own starter instead. A rules file that exists is never touched; when only one of the two names exists, the other is linked to it.
+- **Agents.** The same files as `compile`, for `--target claude|codex|all`. With no `--target`, a repo keeps the tools it already has and a new one gets `claude`.
+- **Deny rules.** `Read(./.env)` and `Read(./.env.*)` in `.claude/settings.json`, merged into what is there. Reading a secret into a session can't be undone, so it is a deny rule and not a line of prose. `.env.example` is covered too.
+- **Ignore lines.** `.claude/settings.local.json`, `.claude/worktrees/` and `.claude/verderer-probes/`, unless the repo ignores `.claude/` whole.
+- **Ledger.** `npx verderer scan`, last, so the [verderer](https://github.com/vicmaster/verderer) ledger dates every rule from day one.
+
+`--design` is for a repo with an interface: it adds three design rules for [framesmith](https://github.com/vicmaster/framesmith) to the rules file, once, runs `npx framesmith doctor`, and binds the repo with `npx framesmith bind` so its canvases live in `.framesmith/`. A framesmith from before that command is left alone, and init says to ask the agent for the binding (`canvas_bind`). Without `--design`, nothing init writes or runs names framesmith.
+
+It never commits and never overwrites, so it is safe to run again. It exits 1 when a step failed: no network for `npx`, or a settings file that is not JSON.
 
 ## Verify recipe
 
