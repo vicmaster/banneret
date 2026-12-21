@@ -1,11 +1,9 @@
 #!/usr/bin/env node
 // banneret — compile the canonical sub-agent contracts + pipeline playbook
-// into per-tool formats (Claude Code, Codex), set a repo up with them, and keep
-// a run's decision log.
+// into per-tool formats (Claude Code, Codex), and keep a run's decision log.
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
 import { compile, TARGETS, loadSources } from '../src/compile.js';
-import { init } from '../src/init.js';
 import { appendRow, auditLog } from '../src/log.js';
 import { snapshot, SNAPSHOT_REFS } from '../src/snapshot.js';
 
@@ -15,22 +13,12 @@ function usage() {
   console.log(`banneret — portable sub-agent pipeline kit
 
 Usage:
-  banneret init [--target claude|codex|all] [--out <dir>] [--design] [--rules <file>]
   banneret compile [--target claude|codex|all] [--out <dir>]
   banneret list
   banneret log <file> <phase> <decision> <why> <evidence> <result>
   banneret audit <file>
   banneret snapshot [<path>...]
 
-init      Set a repo up in one go: a rules file (CLAUDE.md, or AGENTS.md for
-          Codex; --rules copies your own starter), the compiled agents, deny
-          rules for .env files, ignore lines, and a rule ledger (npx verderer
-          scan). --design adds the design rules, runs the framesmith doctor
-          and binds the repo (npx framesmith bind, when that framesmith has
-          it); without it nothing names framesmith. With no --target it
-          keeps the tools the repo already has, else claude. Never overwrites
-          a rules file, never commits, safe to run again. Exit 1 when a step
-          failed.
 compile   Write the agent definitions and playbook for the chosen tool(s)
           into <dir> (default: current directory). Idempotent: re-running
           replaces banneret-managed files and the managed AGENTS.md block,
@@ -53,31 +41,17 @@ snapshot  Commit HEAD plus every tracked change plus the untracked paths
 `);
 }
 
-// Flags that take a value are the keys of `defaults`; `switches` take none.
-function parseFlags(rest, defaults = { target: 'all', out: '.' }, switches = []) {
-  const args = { ...defaults };
+function parseFlags(rest) {
+  const args = { target: 'all', out: '.' };
   for (let i = 0; i < rest.length; i++) {
-    const name = rest[i].startsWith('--') ? rest[i].slice(2) : null;
-    if (Object.hasOwn(defaults, name)) args[name] = rest[++i];
-    else if (switches.includes(name)) args[name] = true;
+    if (rest[i] === '--target') args.target = rest[++i];
+    else if (rest[i] === '--out') args.out = rest[++i];
     else {
       console.error(`unknown argument: ${rest[i]}`);
       process.exit(2);
     }
   }
   return args;
-}
-
-const allTargets = (target) => (target === 'all' ? Object.keys(TARGETS) : [target]);
-
-function printSteps({ steps, next }) {
-  for (const { name, status, detail } of steps) {
-    const [first, ...more] = detail.split('\n');
-    console.log(`${name.padEnd(10)}${status.padEnd(8)}${first}`);
-    for (const line of more) console.log(`${' '.repeat(18)}${line}`);
-  }
-  console.log('\nNext:');
-  for (const line of next) console.log(`- ${line}`);
 }
 
 async function audit(file) {
@@ -110,22 +84,12 @@ try {
     console.log(snapshot({ paths: rest }));
   } else if (cmd === 'compile') {
     const args = parseFlags(rest);
-    const written = await compile({ root: KIT_ROOT, outDir: resolve(args.out), targets: allTargets(args.target) });
+    const targets = args.target === 'all' ? Object.keys(TARGETS) : [args.target];
+    const written = await compile({ root: KIT_ROOT, outDir: resolve(args.out), targets });
     for (const [target, files] of Object.entries(written)) {
       console.log(`${target}:`);
       for (const file of files) console.log(`  ${file}`);
     }
-  } else if (cmd === 'init') {
-    const args = parseFlags(rest, { target: null, out: '.', rules: null }, ['design']);
-    const result = await init({
-      root: KIT_ROOT,
-      outDir: resolve(args.out),
-      targets: args.target ? allTargets(args.target) : undefined,
-      design: args.design,
-      rules: args.rules && resolve(args.rules),
-    });
-    printSteps(result);
-    if (result.steps.some((s) => s.status === 'failed')) process.exitCode = 1;
   } else if (cmd === 'list') {
     parseFlags(rest);
     const { agents, playbook, recipe } = await loadSources(KIT_ROOT);
