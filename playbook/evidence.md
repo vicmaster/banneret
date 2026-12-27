@@ -140,6 +140,15 @@ Rule: `agents/verifier.md` · "its Setup and Doctor are your preflight"
 Rule: `playbook/pipeline.md` · "one verifier drives the journeys the diff touches"
 - Adopted 2026-12-05 from pstack's `create-verification-skill` skill, not from a banneret miss. No lane drove the real app the way a user does.
 
+### Say when no journey was driven
+Rule: `playbook/pipeline.md` · "Its first row is the verify recipe's state"
+- A private Rails app with no recipe (2026-12-22 to 2026-12-26, #24): five of six feature runs never recorded that the recipe was missing. The last spent 3.2M sub-agent tokens; its report said "no browser" only because the orchestrator thought of it, and it did not know the lane exists.
+- `audit` fails a row that cites the missing `.banneret/verify.md`, so the row cites the HEAD commit instead.
+
+### Report journeys driven, recipe or not
+Rule: `playbook/pipeline.md` · "even with a proven recipe"
+- framesmith Phase 34 slices B and C (2026-12-07, 2026-12-08): the recipe was proven and both diffs changed `src/index.ts`, but no brief, report or log row mentions driving a journey or why not. Slice A drove journey 1.
+
 ### A touched feature with no journey
 Rule: `agents/verifier.md` · "A feature the diff touches that has no journey is a finding"
 - Adopted 2026-12-05 from pstack's `create-verification-skill` skill, not from a banneret miss.
