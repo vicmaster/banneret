@@ -8,7 +8,7 @@ A banneret was a medieval knight who led a small company under his own banner. T
 
 The evidence on multi-agent coding is narrower than the hype: parallel writers diverge on implicit decisions ([Cognition](https://cognition.com/blog/multi-agents-working)), most failures come from under-specification and missing verification, not model capability ([MAST, Berkeley](https://arxiv.org/abs/2503.13657)), and fan-out pays on *reading* and *checking*, not on writing ([Anthropic](https://www.anthropic.com/engineering/multi-agent-research-system)). So this kit doesn't give you a PM-agent and a dev-agent. It gives you:
 
-- **A frozen spec first.** Contracts pinned before anyone builds (use spec-kit if your repo has it).
+- **A frozen spec first.** The session lists the decisions your request left open, with its picks, and asks you once. Then contracts are pinned before anyone builds (use spec-kit if your repo has it).
 - **Scouts** (read-only, cheap): fan out over *foreign* context — upstream docs, ecosystem, other repos — and return conclusions, never dumps. They don't scout the files the builder will edit anyway; trial data says that's spend without savings.
 - **One builder: your main session**, single-threaded, full context. Sub-agents never write.
 - **Verifiers** (fan-out, where the spend pays): falsifiable briefs in, `CONFIRMED / REFUTED / PLAUSIBLE-UNVERIFIED` verdicts out, with evidence, a one-line Repro for each defect that the verifier re-runs in a fresh copy before reporting, a "checked and not flagged" calibration section, and a falsification plan for anything unverifiable locally. Includes a **cold-reader** that tests docs by acting on them with no other context.

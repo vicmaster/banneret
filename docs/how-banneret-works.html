@@ -80,7 +80,7 @@
       <div class="diagram-container">
         <svg class="lane" viewBox="0 0 1176 476" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="run-title run-desc">
           <title id="run-title">One /pipeline run</title>
-          <desc id="run-desc">Swimlane showing a pipeline run: the user starts it, the orchestrator session freezes the spec, optionally sends scouts, builds alone, pins a snapshot that verifiers check in parallel, fixes their findings, has a second verifier check the fix diff, and integrates.</desc>
+          <desc id="run-desc">Swimlane showing a pipeline run: the user starts it and answers the open decisions, the orchestrator session freezes the spec, optionally sends scouts, builds alone, pins a snapshot that verifiers check in parallel, fixes their findings, has a second verifier check the fix diff, and integrates.</desc>
           <defs>
             <marker id="run-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
             <marker id="run-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
@@ -112,7 +112,7 @@
           <line x1="144" y1="72" x2="144" y2="392" stroke="rgba(45,49,66,0.22)" stroke-width="1"/>
 
           <text x="48" y="112" class="lane-label">YOU</text>
-          <text x="48" y="128" class="lane-note">OK spec changes</text>
+          <text x="48" y="128" class="lane-note">settle the spec</text>
           <text x="48" y="192" class="lane-label">SESSION</text>
           <text x="48" y="208" class="lane-note">the only writer</text>
           <text x="48" y="272" class="lane-label">SCOUTS</text>
