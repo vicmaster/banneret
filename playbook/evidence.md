@@ -75,6 +75,14 @@ Rule: `playbook/pipeline.md` · "is a verdict too"
 
 ## Phase 0
 
+### Settle open decisions with the user first
+Rule: `playbook/pipeline.md` · "First settle what the request leaves open"
+- A private Rails app, before it used the pipeline: two features went from a short request to a full spec with nobody confirming the shape. The user rejected one draft; the other shipped and deployed the wrong thing.
+- The same app's seven pipeline runs (2026-12-22 to 2026-12-27): the session confirmed the shape with the user before each spec, a habit kept in that repo's notes and not in the playbook. In one, the user replaced a ban the session had proposed with a rule that kept the use case. In the last four, the log shows no pick overruled.
+- Only one of those seven specs has a Clarifications section, so spec-kit's clarify step doesn't cover this.
+- Outside support: https://devexpert.io/blog/spec-driven-development (132 runs, one model, a simulated reviewer). Methods that stop for review got every hidden decision right, the others 77 to 81%. It did not test a decision list on its own.
+- At the next consolidation, count the picks users changed and the open questions they answered.
+
 ### Pre-freeze verifier
 Rule: `playbook/pipeline.md` · "send one `verifier` to break it on paper"
 - #233 (Phase 30 spec): 22 findings, about ten real wrong verdicts, before any build.
